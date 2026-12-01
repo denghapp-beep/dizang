@@ -5,8 +5,11 @@
   'use strict';
   const KEY = 'ksitigarbha-lang';
   let lang = 'zh';
+  // 語言只記在這次瀏覽（分頁關掉就忘）：網站給台灣讀者看，每次新開都從繁體中文進入；
+  // 以前記在本機（localStorage），只要點過一次外語，之後所有連結打開都會是外語。順便清掉舊紀錄。
+  try { localStorage.removeItem(KEY); } catch {}
   const LANGS = ['zh', 'sc', 'en', 'vi', 'ja', 'ko'];
-  try { const q = new URLSearchParams(location.search).get('lang'); if (LANGS.includes(q)) { lang = q; localStorage.setItem(KEY, q); const u = new URL(location.href); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.href); } else if (LANGS.includes(localStorage.getItem(KEY))) lang = localStorage.getItem(KEY); } catch {}
+  try { const q = new URLSearchParams(location.search).get('lang'); if (LANGS.includes(q)) { lang = q; sessionStorage.setItem(KEY, q); const u = new URL(location.href); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.href); } else if (LANGS.includes(sessionStorage.getItem(KEY))) lang = sessionStorage.getItem(KEY); } catch {}
 
   const UI = {
     '一':'I','二':'II','三':'III','ABOUT · 閱讀與製作說明':'ABOUT','閱讀與製作說明 · 地藏菩薩感應文集':'About This Site · Ksitigarbha: Collected Teachings',
@@ -171,7 +174,7 @@
       sel.innerHTML = [['zh', '繁中', 'zh-Hant'], ['sc', '简中', 'zh-Hans'], ['en', 'EN', 'en'], ['vi', 'VI', 'vi'], ['ja', '日本語', 'ja'], ['ko', '한국어', 'ko']]
         .map(([v, l, h]) => `<option value="${v}" lang="${h}"${v === lang ? ' selected' : ''}>${l}</option>`).join('');
       sel.addEventListener('change', () => {
-        try { localStorage.setItem(KEY, sel.value); } catch {}
+        try { sessionStorage.setItem(KEY, sel.value); } catch {}
         if (window.__PV && window.__PV.reload) { window.__PV.reload(); return; }
         // 網址帶 lang 參數，確保一定觸發重新載入（只改 # 時瀏覽器不會重載，平板上常見「切了沒反應」）
         const u = new URL(location.href); u.searchParams.set('lang', sel.value); location.replace(u.href);
@@ -192,6 +195,6 @@
   }
   window.I18N.translateDom = translateDom;
   // 從上一頁返回時（瀏覽器快取頁面），若語言已在別頁改過，就重新載入
-  window.addEventListener('pageshow', e => { try { const v = localStorage.getItem(KEY) || 'zh'; if (e.persisted && v !== lang) location.reload(); } catch {} });
+  window.addEventListener('pageshow', e => { try { const v = sessionStorage.getItem(KEY) || 'zh'; if (e.persisted && v !== lang) location.reload(); } catch {} });
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', applyStatic) : applyStatic();
 })();
