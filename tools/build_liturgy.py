@@ -7,7 +7,7 @@ R = Path(__file__).resolve().parent.parent
 import importlib.util
 from pypinyin import pinyin, Style, load_phrases_dict
 P = {'南無': 'ná mó', '菩薩': 'pú sà', '摩訶薩': 'mó hē sà', '釋迦牟尼': 'shì jiā móu ní', '佛': 'fó', '地藏': 'dì zàng', '校量': 'jiào liáng',
-     '眾生': 'zhòng shēng', '世尊': 'shì zūn', '乍爇': 'zhà ruò', '般若': 'bō rě', '供養': 'gòng yàng', '三塗': 'sān tú', '九華山': 'jiǔ huá shān'}
+     '眾生': 'zhòng shēng', '世尊': 'shì zūn', '乍爇': 'zhà ruò', '般若': 'bō rě', '供養': 'gòng yàng', '三塗': 'sān tú', '九華山': 'jiǔ huá shān', '無盡': 'wú jìn', '佛藏': 'fó zàng', '經藏': 'jīng zàng', '金錫': 'jīn xí', '了知': 'liǎo zhī', '了佛': 'liǎo fó', '盡此': 'jìn cǐ'}
 load_phrases_dict({k: [[x] for x in v.split()] for k, v in P.items()})
 # 真言專用字音（只套用在真言段）
 M = {'唵': 'ㄨㄥˋ', '修': 'ㄒㄧㄡ', '唎': 'ㄌㄧˋ', '哆': 'ㄉㄨㄛ', '嚩': 'ㄨㄚ', '日': 'ㄖˋ', '囉': 'ㄌㄚ', '怛': 'ㄉㄚˊ', '訶': 'ㄏㄜ', '賀': 'ㄏㄜˋ',
