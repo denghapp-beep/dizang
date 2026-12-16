@@ -368,11 +368,34 @@
 "text":"知執著，是覺悟的開始；見執著，是修行的功夫；能於執著生起時，不再完全隨它而去，便是進步。",
 "en":"To know attachment is the beginning of awakening; to see attachment is the work of practice; and when attachment arises, to no longer be carried wholly away by it is progress.",
 "title_en":"Knowing We Should Not Cling, Yet Always Unable to Do It"
+},
+{
+"id":"061",
+"title":"何謂忍辱？被傷害也不能反擊嗎？",
+"text":"慈悲並非縱容，忍辱並非懦弱，放下瞋恨亦非放棄公道。",
+"en":"Compassion is not indulgence; forbearance is not cowardice; and letting go of hatred is not giving up on justice.",
+"title_en":"What Is Forbearance? If I Am Hurt, May I Not Fight Back?"
+},
+{
+"id":"061",
+"key":"061-2",
+"title":"何謂忍辱？被傷害也不能反擊嗎？",
+"text":"放下怨恨，不代表必須恢復往來；原諒他人，不代表必須免除其責任。",
+"en":"Letting go of resentment does not mean you must resume the relationship; forgiving another does not mean you must release them from responsibility.",
+"title_en":"What Is Forbearance? If I Am Hurt, May I Not Fight Back?"
+},
+{
+"id":"061",
+"key":"061-3",
+"title":"何謂忍辱？被傷害也不能反擊嗎？",
+"text":"忍辱不是將憤怒壓藏於心中，而是以智慧觀照憤怒，使其逐漸止息。",
+"en":"Forbearance is not pressing anger down and hiding it in the heart, but contemplating anger with wisdom so that it gradually comes to rest.",
+"title_en":"What Is Forbearance? If I Am Hurt, May I Not Fight Back?"
 }
 ];
   if (window.I18N && (window.I18N.lang === 'vi' || window.I18N.lang === 'ja' || window.I18N.lang === 'ko')) {
     const VV = (window.I18N.lang === 'ja' ? window.JA_VERSES : window.I18N.lang === 'ko' ? window.KO_VERSES : window.VI_VERSES) || {}, AR = (window.ARCHIVE_EN && window.ARCHIVE_EN.articles) || {};
-    VERSES.forEach(v => { if (VV[v.id]) v.en = VV[v.id];  // 依篇號對應譯文（不依排列順序，新增句子不會錯位）
+    VERSES.forEach(v => { const k = v.key || v.id; if (VV[k]) v.en = VV[k];  // 依篇號對應譯文；同篇第二句起用 key（如 061-2）
       if (AR[v.id]) v.title_en = AR[v.id].title; });
   }
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
