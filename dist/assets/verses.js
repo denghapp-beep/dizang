@@ -391,6 +391,13 @@
 "text":"忍辱不是將憤怒壓藏於心中，而是以智慧觀照憤怒，使其逐漸止息。",
 "en":"Forbearance is not pressing anger down and hiding it in the heart, but contemplating anger with wisdom so that it gradually comes to rest.",
 "title_en":"What Is Forbearance? If I Am Hurt, May I Not Fight Back?"
+},
+{
+"id":"062",
+"title":"台灣 2027 國運籤",
+"text":"國運之轉，不只在執政者之更替，更在人民是否願意共同承擔、監督與改變。",
+"en":"The turning of a nation’s fortune lies not only in a change of those who govern, but even more in whether the people are willing to share the burden, keep watch and bring change together.",
+"title_en":"Taiwan’s National Fortune Lot for 2027"
 }
 ];
   if (window.I18N && (window.I18N.lang === 'vi' || window.I18N.lang === 'ja' || window.I18N.lang === 'ko')) {
