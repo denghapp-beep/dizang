@@ -5,6 +5,18 @@
   // 換頁不中斷音樂：播放器只放在最外層頁面（外框），站內換頁改在內層 iframe 進行，
   // 外框不重新載入，YouTube 播放器就一直在。內層頁面不另建播放器，只把第一次點擊轉給外框解除靜音。
   let shellTop = null;
+  // 往下讀時在 <html> 加 reading-down（樣式據此收起浮動按鈕、工具列），往上滑一點或到頁首、頁尾就拿掉。
+  function watchScroll(report) {
+    let last = scrollY, down = false;
+    const set = v => { if (v === down) return; down = v; document.documentElement.classList.toggle('reading-down', v); if (report) report(v); };
+    addEventListener('scroll', () => {
+      const y = Math.max(0, scrollY), d = y - last;
+      if (y < 80 || y + innerHeight > document.documentElement.scrollHeight - 80) set(false);
+      else if (Math.abs(d) > 8) set(d > 0);
+      else return;                       // 手指小抖動不算
+      last = y;
+    }, {passive: true});
+  }
   try { if (window.top !== window && window.top.__KSHELL) shellTop = window.top.__KSHELL; } catch {}
   if (shellTop) {
     // 每次點擊都輕推外框：音樂若被系統（鎖屏、切 App）暫停，下一次點擊就能接續；已在播放時不做任何事。
@@ -13,7 +25,9 @@
     // 經書模式（全螢幕直排）時，外框的音樂按鈕先收起，避免蓋住經文
     const sync = () => { try { shellTop.lock(document.documentElement.classList.contains('zr-lock')); } catch {} };
     new MutationObserver(sync).observe(document.documentElement, {attributes: true, attributeFilter: ['class']});
-    addEventListener('pagehide', () => { try { shellTop.lock(false); } catch {} });
+    const quiet = on => { try { shellTop.quiet(on); } catch {} };
+    watchScroll(quiet);
+    addEventListener('pagehide', () => { quiet(false); try { shellTop.lock(false); } catch {} });
     // 站外連結開在最外層（或新分頁），不要卡在內框裡
     document.addEventListener('click', e => {
       const a = e.target.closest && e.target.closest('a[href]'); if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
@@ -54,6 +68,7 @@
       <p class="music-note">${T('音源：YouTube · ','Source: YouTube · ')}<span class="music-credit"></span>${T('。若瀏覽器先以靜音開始，點一下頁面即可聽到。','. If the browser starts muted, tap the page once to hear it.')}</p>
     </div>`;
   document.body.appendChild(root);
+  watchScroll();
   const $ = s => root.querySelector(s);
   $('.music-track').value = pref.track;
   $('.music-volume').value = pref.volume;
@@ -220,7 +235,7 @@
   }
 
   // ── 外框：攔截站內換頁，改在全螢幕 iframe 內載入 ──
-  window.__KSHELL = { nudge, lock: on => root.classList.toggle('shell-lock', !!on), unmute: () => { if (wantPlay) { unmuteNow(); if (ready && player.getPlayerState() !== YT.PlayerState.PLAYING) player.playVideo(); } } };
+  window.__KSHELL = { nudge, quiet: on => root.classList.toggle('is-quiet', !!on), lock: on => root.classList.toggle('shell-lock', !!on), unmute: () => { if (wantPlay) { unmuteNow(); if (ready && player.getPlayerState() !== YT.PlayerState.PLAYING) player.playVideo(); } } };
   let frame = null; const homeTitle = document.title;
   const isPage = u => u.origin === location.origin && /(\.html?|\/)$/i.test(u.pathname);
   function showFrame(on) { document.documentElement.classList.toggle('shell-on', on); if (frame) frame.hidden = !on; }

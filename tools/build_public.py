@@ -14,7 +14,7 @@ os.makedirs(os.path.join(dist, 'assets'), exist_ok=True)
 os.makedirs(os.path.join(dist, 'fusion'), exist_ok=True)
 os.makedirs(os.path.join(dist, 'assets', 'sutras'), exist_ok=True)
 ASSETS = ['style.css', 'app.js', 'data.js', 'data_en.js', 'data_vi.js', 'i18n_vi.js', 'data_ja.js', 'i18n_ja.js', 'data_sc.js', 'data_ko.js', 'i18n_ko.js', 'sc_map.js', 'i18n.js', 'music.js', 'counter.js', 'verses.js', 'zhai.js', 'zhai-page.js', 'zhai-notice.js', 'contact.js', 'zangjing.js', 'sutras/dizang.js', 'sutras/dizang_zhuyin.js', 'sutras/liturgy.js', 'sutras/pumen.js', 'sutras/pumen_zhuyin.js', 'sutras/jingang.js', 'sutras/jingang_zhuyin.js', 'sutras/amituo.js', 'sutras/amituo_zhuyin.js', 'sutras/wuliangshou.js', 'sutras/wuliangshou_zhuyin.js', 'og.jpg',
-          'serif.woff2', 'gold.webp', 'paper.webp', 'mountain.webp', 'lotus.svg', 'FONT-LICENSE.txt']
+          'serif.woff2', 'gold.webp', 'paper.webp', 'paper-s.webp', 'mountain.webp', 'lotus.svg', 'FONT-LICENSE.txt']
 for a in ASSETS:
     src = os.path.join(root, 'assets', a)
     if os.path.exists(src): shutil.copy2(src, os.path.join(dist, 'assets', a))

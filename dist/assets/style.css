@@ -565,3 +565,248 @@ html.shell-on .music{z-index:3000}
 .zj-dl-note{font-size:12px;line-height:1.7;color:var(--ink);background:var(--soft);padding:9px 10px;margin:0 0 4px}
 .zj-dl-src{font-size:10.5px;color:var(--muted);margin:8px 10px 2px;line-height:1.6}
 @media(max-width:760px){.zj-head{flex-direction:column;gap:12px}.zj-dl-menu{left:0;right:auto;width:min(268px,86vw)}}
+
+/* ══ v16（2026-12）排版優化 ══
+   字級下限、頁首、首頁、文章工具列、藏經閣版面順序。
+   只調版面，不含任何文字；經書模式（.is-v）與注音格子（.zw-*）不在此調整。 */
+:root{--t-note:13px;--t-sub:14px;--t-text:15px;--t-ctl:14px}
+@media(max-width:760px){:root{--t-sub:15px;--t-text:16px;--t-ctl:15px}}
+
+/* 字型子集只收繁中、英、越用字；簡體、日文、韓文用系統明體，同一段文字才不會粗細混雜 */
+html[lang=zh-Hans],html[lang=zh-Hans] body{--serif:"Songti SC","STSong","Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif}
+html[lang=ja],html[lang=ja] body{--serif:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","Noto Serif CJK JP",serif}
+html[lang=ko],html[lang=ko] body{--serif:"Nanum Myeongjo","Noto Serif KR","AppleMyungjo","Batang",serif}
+/* 英、越文的彎引號改用西文字型：中文字型的引號佔一個全形字，句子中間會空一大塊。只換這四個符號的字型，文字不變 */
+@font-face{font-family:LatinQuoteSerif;src:local("Georgia"),local("Times New Roman"),local("TimesNewRomanPSMT"),local("Noto Serif"),local("NotoSerif");unicode-range:U+2018-2019,U+201C-201D}
+@font-face{font-family:LatinQuoteSans;src:local("Segoe UI"),local("Helvetica Neue"),local("HelveticaNeue"),local("Arial"),local("ArialMT"),local("Roboto"),local("Roboto-Regular");unicode-range:U+2018-2019,U+201C-201D}
+html:is([lang=en],[lang=vi]){--serif:LatinQuoteSerif,ArchiveSerif,'Noto Serif TC','PMingLiU','Songti TC',serif;--sans:LatinQuoteSans,'Microsoft JhengHei','PingFang TC',sans-serif}
+
+/* 外語版：翻譯套用後（i18n.js 加上 lang-xx）才顯示，不先閃一次中文再跳動；最多等 3 秒，程式沒載到也會照常顯示 */
+html.i18n-wait:not(.lang-en):not(.lang-ja):not(.lang-ko) body{animation:i18n-wait 0s 3s both}
+@keyframes i18n-wait{from{visibility:hidden}to{visibility:visible}}
+
+/* 共用小字 */
+.eyebrow{font-size:12px;letter-spacing:.18em}
+.small{font-size:var(--t-sub)}
+.section-top>p{font-size:var(--t-sub)}
+.primary{font-size:15px}
+.toast{font-size:15px}
+
+/* 換行：標題各行長短相近、行尾不留孤字；引句優先在標點處換行，太長才折開。經文不套用 */
+.lang-vi .hero-copy h1,.hero-description,.section-top h2,.path-grid h3,.relic-copy h2,.about-copy h2,.article-heading h1,.article-card h3,.article-pagination strong,.quote-band blockquote,.fusion-end .has-verse>p{text-wrap:balance}
+html[lang^=zh] :is(.quote-band blockquote,.fusion-end .has-verse>p,.zt-next){word-break:keep-all;overflow-wrap:anywhere}
+@media(min-width:761px){html[lang^=zh] :is(.article-heading h1,.article-card h3,.article-pagination strong){word-break:keep-all;overflow-wrap:anywhere}}
+.lang-ja :is(.section-top h2,.path-grid h3,.relic-copy h2,.about-copy h2){word-break:keep-all;overflow-wrap:anywhere}
+.lang-ko :is(.site-header nav a,.hero-description,.eyebrow,button){word-break:keep-all}
+
+/* 頁首：選單置中，「大字」與語言鈕併排靠右；目前所在頁以金色標示 */
+.brand{flex:none}
+.brand-sub,.lang-en .brand-sub{font-size:11px}
+.text-size,.lang-switch{flex:none;font-size:14px}
+.site-header nav a{white-space:nowrap}
+.site-header nav a[aria-current=page]{color:var(--accent)}
+@media(min-width:761px){
+.site-header nav{margin-inline:auto;font-size:15px;letter-spacing:.06em;gap:clamp(14px,2.2vw,34px)}
+.site-header nav a[aria-current=page]:after{width:100%}
+:is(.lang-en,.lang-ja,.lang-ko) .site-header nav{font-size:14px;letter-spacing:.02em;gap:clamp(14px,1.8vw,28px)}
+}
+@media(min-width:761px) and (max-width:900px){.site-header nav{font-size:14px;gap:16px}}
+/* 外語選單較長：平板寬度改成兩列，不再貼到站名 */
+@media(min-width:761px) and (max-width:1180px){
+:is(.lang-en,.lang-ja,.lang-ko) .site-header{position:relative;height:auto;flex-wrap:wrap;padding-block:14px 4px}
+:is(.lang-en,.lang-ja,.lang-ko) .site-header .brand{margin-right:auto}
+:is(.lang-en,.lang-ja,.lang-ko) .site-header nav{order:3;flex:0 0 100%;justify-content:center;margin:6px 0 0}
+:is(.lang-en,.lang-ja,.lang-ko) .reader-toolbar{top:0}
+:is(.lang-en,.lang-ja,.lang-ko) .reader-sidebar{top:30px}
+}
+/* 手機：繁簡六個選項一列看完；外語排成三欄兩列 */
+@media(max-width:760px){
+.site-header nav{padding-inline:6px;justify-content:space-between;font-size:14px;letter-spacing:0}
+.site-header nav a{padding:0 4px}
+.site-header nav a:after{left:4px;right:4px}
+.site-header nav a[aria-current=page]:after{transform:scaleX(1)}
+:is(.lang-en,.lang-ja,.lang-ko) .site-header nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}
+:is(.lang-en,.lang-ja,.lang-ko) .site-header nav a{justify-content:center;text-align:center;white-space:normal;line-height:1.3;font-size:13.5px}
+}
+@media(max-width:359px){.site-header nav{font-size:13px;padding-inline:4px}.site-header nav a{padding:0 2px}}
+
+/* 首頁主視覺 */
+.hero-description{font-size:var(--t-text)}
+.hero-foot{font-size:12px;align-items:center}
+:is(.lang-ja,.lang-ko) .hero-foot{letter-spacing:.02em}
+.hero-foot span{text-wrap:balance}
+.hero-foot a{flex:none}
+.lang-ja .hero-copy h1,.lang-ko .hero-copy h1{font-size:clamp(32px,3.3vw,50px);line-height:1.45;letter-spacing:.02em}
+@media(max-width:760px){
+.gold-hero .hero-copy p{font-size:16px}
+.gold-hero .hero-copy .hero-description{font-size:15px}
+.lang-ja .hero-copy h1,.lang-ko .hero-copy h1{font-size:min(32px,8.4vw);letter-spacing:0}
+.lang-en:not(.lang-vi) .hero-copy h1{font-size:min(32px,7.6vw);max-width:11em}
+.lang-ja .path-grid h3{font-size:min(21px,5.4vw);letter-spacing:.02em}
+/* 高度跟著文字走：文字之後接菩薩像，不再留大片空白，各語言都不會壓到按鈕 */
+.gold-hero{height:auto;padding-bottom:452px}
+.gold-hero .hero-shade{background:linear-gradient(0deg,#141813 0,#14181300 84px,#14181300 372px,#141813 493px)}
+.gold-hero .hero-foot{bottom:12px}
+}
+
+/* 隨心而讀、聖像長卷、緣起、頁尾 */
+.path-grid p{font-size:var(--t-sub)}
+/* 手機把這裡的換行藏起來，英、越、韓文前後兩個字會黏在一起，這三種語言保留換行 */
+@media(max-width:760px){:is(.lang-en,.lang-ko) .path-grid p br{display:inline}}
+/* 手機的序號在卡片右上角：標題第一行右側留位置，外語標題字級跟著螢幕寬度走，不再壓到序號 */
+@media(max-width:760px){
+.path-grid h3::before{content:'';float:right;width:46px;height:1em}
+:is(.lang-en,.lang-ko) .path-grid h3{font-size:min(22px,5.5vw)}
+.lang-ko .path-grid h3{letter-spacing:.01em}
+:is(.lang-en,.lang-ja) .path-no{font-size:20px}
+.lang-ko .path-no{font-size:17px}
+}
+.text-link{font-size:var(--t-ctl)}
+.relic-copy p{font-size:var(--t-text)}
+.relic-copy p.small{font-size:var(--t-sub)}
+.relic-frame figcaption{font-size:12px}
+.about-copy p{font-size:var(--t-text);line-height:2.1}
+.about-copy .small{font-size:var(--t-sub);line-height:2}
+footer>p{font-size:var(--t-sub)}
+.footer-bottom,.visit-counter{font-size:var(--t-note)}
+.visit-counter{opacity:.85}
+
+/* 文集：搜尋、分類、卡片（輸入框至少 16px，iPhone 點選時才不會自動放大畫面） */
+.search input{font-size:16px}
+.saved-filter,.category-tabs button{font-size:14px}
+.results-meta,.results-meta select{font-size:14px}
+.results-meta{align-items:center}
+.load-more{font-size:15px}
+.article-card .card-meta{font-size:var(--t-note);letter-spacing:.06em}
+.article-card p{font-size:var(--t-sub);line-height:1.85}
+.card-bottom{font-size:var(--t-note)}
+.article-card h3{margin-right:0}
+.article-num{padding-top:30px}
+.card-bottom{margin-top:14px}
+/* 收藏鈕移到右上角，與分類同一列，不再碰到標題。分類列第一行的右側替收藏鈕、「已讀」留位置，外語較長時自然折行 */
+.article-card .save{top:19px;right:-11px;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center}
+.read-seal{top:30px;right:40px;font-size:12px}
+.article-card .card-meta{display:block;line-height:1.5}
+.article-card .card-meta::before{content:'';float:right;width:30px;height:1em}
+.article-card.is-read .card-meta::before{width:84px}
+.lang-vi .article-card.is-read .card-meta::before{width:94px}
+.article-card .card-meta>:last-child{white-space:nowrap}
+.article-card .card-meta .dot{margin-inline:8px;vertical-align:middle}
+:is(.lang-en,.lang-ja,.lang-ko) .article-card .card-meta{letter-spacing:.02em}
+.lang-en .read-seal{letter-spacing:0}
+@media(max-width:760px){
+.results-meta select{font-size:16px}
+.article-card{padding-block:20px 18px}
+.article-num{padding-top:31px}
+.article-card .save{top:9px}
+.read-seal{top:20px;right:36px}
+}
+
+/* 青山圖引句：文字與按鈕同一側對齊，兩顆按鈕併排 */
+.mountain-quote .mq-inner{flex-direction:row;flex-wrap:wrap;align-items:center;gap:0 10px}
+.mountain-quote .mq-inner>blockquote,.mountain-quote .mq-inner>a,.mountain-quote .mq-caption{flex:0 0 100%}
+.quote-band a{font-size:var(--t-sub)}
+.mountain-quote .mq-next{font-size:14px;margin-top:16px;min-height:44px}
+.mq-share{margin-left:0}
+.mq-caption{font-size:12px}
+@media(max-width:760px){
+.mountain-quote{min-height:560px;padding-bottom:44px}
+.mountain-quote::after{background:linear-gradient(0deg,#0f130ff5 20%,#0f130fc4 44%,#0f130f00 74%)}
+}
+
+/* 文章頁 */
+#article-body:empty{min-height:150vh} /* 內文載入前先留位置：畫面不跳動，也不會提早下載文末大圖 */
+.back-link{font-size:var(--t-ctl)}
+.reader-sidebar>.eyebrow{font-size:12px}
+.reader-sidebar nav{font-size:var(--t-text)}
+.article-heading>p{font-size:16px}
+.source-caption,.mode-note{font-size:var(--t-note)}
+.source-caption{letter-spacing:.06em}
+.notice,.search-note{font-size:var(--t-sub)}
+.mode-buttons button,.reading-actions button{font-size:var(--t-ctl);min-height:40px}
+.text-section.context{font-size:.86em}
+.text-section.note{font-size:.86em}
+.text-section>.section-label small,.text-section.note>.section-label,.text-section.account>.section-label{font-size:var(--t-note)}
+.article-pagination span{font-size:var(--t-note)}
+.article-pagination strong{display:block}
+.fusion-end::after{background:radial-gradient(ellipse at 50% 55%,#141813d9,#14181333 82%)}
+.fusion-end .has-verse{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:0 10px}
+.fusion-end .has-verse>span,.fusion-end .has-verse>p,.fusion-end .end-src{flex:0 0 100%}
+.fusion-end .has-verse>p{max-width:none;margin-top:16px}
+.fusion-end .end-src{font-size:var(--t-sub)}
+.fusion-end .mq-next{font-size:14px;margin-top:14px;min-height:44px}
+@media(max-width:760px){
+/* 工具列兩列：上列切換原文／白話，下列字級、收藏、分享、段落 */
+.reader-toolbar{gap:8px;padding:8px 0}
+.mode-buttons{flex:1 1 100%;gap:0;border:1px solid var(--line)}
+.mode-buttons button{flex:1 1 0;padding-inline:4px}
+.mode-buttons button,.reading-actions button{min-height:44px}
+.reading-actions{flex:0 1 auto;flex-wrap:wrap;gap:5px}
+.reading-actions button{padding:6px;letter-spacing:0;white-space:nowrap}
+:is(.lang-ja,.lang-ko) .reading-actions button{font-size:13.5px}
+.section-jump{flex:1 1 84px}
+.section-jump span{display:none}
+.section-jump select{width:100%;min-width:0;min-height:44px;font-size:16px;padding:0 6px}
+}
+/* 往下讀時收起浮動按鈕與工具列，往上滑一點就出現（class 由 music.js、app.js 加上） */
+.to-top{opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+.scrolled .to-top{opacity:1;visibility:visible}
+@media(max-width:1050px){
+.music-toggle,.reader-toolbar{transition:opacity .2s,transform .25s,visibility .2s}
+.reading-down .to-top,.reading-down:not(.shell-on) .music-toggle[aria-expanded=false],.music.is-quiet .music-toggle[aria-expanded=false]{opacity:0;visibility:hidden}
+.reading-down.toolbar-stuck .reader-toolbar:not(:focus-within){transform:translateY(calc(-100% - 2px))}
+}
+
+/* 每篇獨立頁（搜尋引擎入口） */
+.static-article .site-header .brand{flex:0 1 auto}
+@media(max-width:760px){.static-article .site-header{padding-block:16px}}
+
+/* 十齋日 */
+.zt-date span[lang]{white-space:nowrap}
+.zc span[lang]{word-break:keep-all}
+.zw{font-size:14px}
+.zc{font-size:13px}
+.zc i{font-size:12px}
+.lang-en .zc span[lang]{font-size:12px}
+.zhai-bar,.zhai-read{font-size:14px}
+@media(max-width:760px){.zc{min-height:64px;padding:5px 3px;font-size:11px;line-height:1.3}.zc b{font-size:16px}.lang-en .zc span[lang]{font-size:11px}}
+
+/* 藏經閣：經文欄置中，與閱讀視線一致 */
+.zj-sutra{margin-inline:auto}
+.zj-card{max-width:820px;margin-inline:auto}
+/* 閱讀工具列：平時在經文上方原位，捲過去才貼住畫面頂端，不蓋住網站頁首；寬度與經文欄一致 */
+.zj-reader:not(.is-v) .zr-bar.is-float{position:sticky;left:auto;right:auto;margin-inline:-20px;box-shadow:none}
+.zj-reader.has-float:not(.is-v){padding-top:18px}
+html.zr-floating{scroll-padding-top:8px}
+@media(min-width:1051px){html[lang^=zh] .zj-reader:not(.is-v) .zr-bar.is-float{padding-inline:20px}}
+@media(min-width:761px) and (max-width:1050px){.zj-reader:not(.is-v) .zr-bar.is-float{margin-inline:-32px}}
+/* 中文讀者先看到經文，「海外譯本」移到經文之後；外語讀者維持譯本在前 */
+html[lang^=zh] .zj-sutra{display:flex;flex-direction:column}
+html[lang^=zh] .zj-sutra .zj-trans{order:1}
+.zj-lang,.zj-tby,.zj-dl-note,.zj-dl-menu small{font-size:var(--t-note)}
+.zj-dl-src{font-size:12px}
+@media(max-width:760px){
+.zangjing-page,.contact-page{padding-block:36px 50px}
+.zj-tabs{margin-block:22px 26px}
+.zj-tabs button{padding:0 14px}
+.zj-lang{flex-basis:100%}
+/* 手機橫排的品名：兩側飾線放不下會斷成兩行，改成品名下方一條置中短線；九個字的品名一行放完，更長的平均分行、不留單字 */
+.zj-reader:not(.is-v) .zr-page h4{text-wrap:balance}
+.zj-reader:not(.is-v):not(.is-zy) .zr-page h4{font-size:calc(var(--zr-size) + 2px);letter-spacing:.06em}
+.zj-reader:not(.is-v) .zr-page h4::before{display:none}
+.zj-reader:not(.is-v) .zr-page h4::after{display:block;width:2.6em;margin:.55em auto 0}
+}
+/* 橫排、有注音：偈頌真言一句比螢幕寬時平均分行（五言偈會正好斷在逗號），不再被切在畫面外；標題早有同樣處理 */
+.zj-reader:not(.is-v) .zr-page p .zw-g{white-space:normal;max-width:100%;text-wrap:balance}
+/* 品名很長時（無量壽經），選單不撐寬頁面 */
+.zr-ch{max-width:100%;min-width:0}
+/* 橫排、無注音的讚偈真言：只在全形空格與標點處換行，句子不被切斷 */
+.zj-reader:not(.is-v):not(.is-zy) .zr-page p.lit{word-break:keep-all;overflow-wrap:anywhere}
+
+/* 背景音樂、入口畫面 */
+.music-toggle,.music-play,.music-row,.music-row select{font-size:14px}
+.music-note{font-size:12.5px}
+.music-vol-out{font-size:13px}
+.enter-sub{font-size:15px}
+.enter-go{font-size:17px}
+.enter-quiet{font-size:15px;color:#b9c0b4}

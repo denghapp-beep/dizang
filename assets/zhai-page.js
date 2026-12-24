@@ -62,7 +62,7 @@
       const dt = new Date(y, m, d), z = dayInfo(dt) || ['', 0];
       const cls = ['zc', z[1] ? 'zhai' : '', z.length > 2 ? 'fest' : '', +dt === +today ? 'today' : ''].filter(Boolean).join(' ');
       const lday = z[0].replace(/^.*月/, '');
-      const label = z[0].endsWith('初一') || d === 1 ? z[0] : lday;
+      const label = z[0].endsWith('初一') || d === 1 ? z[0].replace('月', '月<wbr>') : lday;  // 手機格子窄：在「月」後換行
       cells += `<div class="${cls}" title="${z.slice(2).map(fest).join('、')}"><b>${d}</b><span lang="zh-Hant">${label}</span>${z.length > 2 ? `<i>${fest(z[2])}</i>` : ''}</div>`;
     }
     root.querySelector('.zm-title').textContent = title;
