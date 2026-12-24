@@ -106,7 +106,7 @@
       const labels=filtered.map((b,i)=>navLabels[b.kind]+nums[i]);
       $('#article-body').innerHTML=filtered.map((b,i)=>{const c=cleanBlock(b);return `<section class="text-section ${b.kind}" id="section-${i}"><span class="section-label">${diamond[b.kind]?'<span class="diamond" aria-hidden="true">🔶</span>':''}${modeLabels[b.kind]}${nums[i]}${c.note?'<small>（'+c.note+'）</small>':''}</span>${bodyHTML(c.text)}</section>`;}).join('');
       $('#section-nav').innerHTML=labels.map((l,i)=>`<a href="#section-${i}">${l}</a>`).join('');
-      $('#section-jump').innerHTML=T('<option value="">跳至本篇段落…</option>','<option value="">Jump to a section…</option>')+labels.map((l,i)=>`<option value="section-${i}">${l}</option>`).join('');
+      $('#section-jump').innerHTML=T('<option value="">段落…</option>','<option value="">Section…</option>','<option value="">Đoạn…</option>','<option value="">段落…</option>','<option value="">단락…</option>')+labels.map((l,i)=>`<option value="section-${i}">${l}</option>`).join('');
       $('.section-jump').hidden=filtered.length<2;
       $('#mode-note').textContent=KO?(mode==='all'?'한국어 번역입니다. 원고 순서대로 실었으며, 중국어 원문이 기준입니다.':mode==='translation'?'여쭘·쉬운 풀이·지은이의 덧붙임을 보여 줍니다.':'여쭘·법문·지은이의 덧붙임을 보여 줍니다.'):JA?(mode==='all'?'日本語訳。原稿の順序に沿って掲載しています。中国語の原文が基準です。':mode==='translation'?'お伺い・現代語訳・作者の附記を表示しています。':'お伺い・説示・作者の附記を表示しています。'):VI?(mode==='all'?'Bản dịch tiếng Việt, theo thứ tự bản thảo gốc. Nguyên văn tiếng Trung là chuẩn.':mode==='translation'?'Hiển thị lời thỉnh hỏi, bản diễn nghĩa và ghi chú của tác giả.':'Hiển thị lời thỉnh hỏi, lời khai thị và ghi chú của tác giả.'):EN?(mode==='all'?'English translation, in the order of the original manuscript. The Chinese original is authoritative.':mode==='translation'?'Showing the inquiry, the plain rendering and the author\'s notes.':'Showing the inquiry, the teaching and the author\'s notes.'):(mode==='all'?'依原稿順序閱讀；標籤與分段為編排輔助。':mode==='translation'?'以下保留提問、來稿已有白話與原稿附註。':'以下保留提問、感應原文與原稿附註。');
       if(!article.hasTranslation)$('#mode-note').textContent=T('此篇未附獨立白話譯文，依原稿全文收錄。','The original has no separate plain rendering; the full text is given as received.');
@@ -126,7 +126,10 @@
     $('#article-pagination').innerHTML=(idx>0?`<a href="reader.html?id=${articles[idx-1].id}"><span>${T('← 上一篇','← Previous')}</span><strong>${esc(articles[idx-1].title)}</strong></a>`:'<span></span>')+(idx<articles.length-1?`<a href="reader.html?id=${articles[idx+1].id}"><span>${T('下一篇 →','Next →')}</span><strong>${esc(articles[idx+1].title)}</strong></a>`:`<a href="index.html#collection"><span>${T('已讀至文集最後一篇','You have reached the last article')}</span><strong>${T('返回文集 →','Back to the collection →')}</strong></a>`);
     $('#related-list').innerHTML=articles.filter(a=>a.category===article.category&&a.id!==article.id).slice(0,3).map(a=>`<a href="reader.html?id=${a.id}">${esc(a.title)} <span>↗</span></a>`).join('');
     $('.to-top').onclick=()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
-    function progress(){const range=document.documentElement.scrollHeight-innerHeight;$('.reading-progress i').style.width=(range>0?Math.min(100,scrollY/range*100):100)+'%';}
+    function progress(){const root=document.documentElement,range=root.scrollHeight-innerHeight;
+      root.classList.toggle('scrolled',scrollY>innerHeight*.8);  // 捲過一屏才顯示「回到頁首」
+      root.classList.toggle('toolbar-stuck',$('#reading-notice').getBoundingClientRect().bottom<0);  // 工具列已貼在頂端
+      $('.reading-progress i').style.width=(range>0?Math.min(100,scrollY/range*100):100)+'%';}
     window.addEventListener('scroll',progress,{passive:true});window.addEventListener('resize',progress);renderBody();progress();
     const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
     document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;const target=e.key==='ArrowLeft'?articles[idx-1]:e.key==='ArrowRight'?articles[idx+1]:null;if(target){e.preventDefault();location.href='reader.html?id='+target.id;}});
