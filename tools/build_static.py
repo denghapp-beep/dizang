@@ -24,7 +24,7 @@ UI = {  # 返回文集, 在閱讀器開啟, 上一篇, 下一篇, 說明
     'ja': ('← 文集に戻る', '読書モードで開く', '前の篇', '次の篇', '日本語訳。中国語の原文が基準です'),
     'ko': ('← 문집으로', '읽기 모드로 열기', '이전 글', '다음 글', '한국어 번역. 중국어 원문이 기준입니다'),
 }
-HEADER_TOKENS = ['實際法義以原文開示為準', '請示地藏王菩薩', '請示地藏菩薩', '弟子請示', '貼近原文翻譯', '原文逐句翻譯', '解釋菩薩意旨', '第一段', '白話翻譯', '白話解說', '白話', '翻譯', '菩薩開示', '開示原文', '感應原文', '原文轉述', '菩薩感應示語', '菩薩感應文', '菩薩感應', '菩薩原意', '感應地藏王菩薩', '地藏王菩薩', '夢中感應', '感應', '轉述', '轉示', '慈示', '示語', '原文', '開示', '菩薩', '原意', '意', '文']
+HEADER_TOKENS = ['实际法义以原文开示为准', '请示地藏王菩萨', '请示地藏菩萨', '弟子请示', '白话翻译', '白话解说', '白话', '翻译', '菩萨开示', '开示原文', '感应原文', '原文转述', '菩萨感应示语', '菩萨感应文', '菩萨感应', '菩萨原意', '感应地藏王菩萨', '地藏王菩萨', '梦中感应', '感应', '转述', '转示', '示语', '开示', '菩萨', '贴近原文翻译', '原文逐句翻译', '解释菩萨意旨', '實際法義以原文開示為準', '請示地藏王菩薩', '請示地藏菩薩', '弟子請示', '貼近原文翻譯', '原文逐句翻譯', '解釋菩薩意旨', '第一段', '白話翻譯', '白話解說', '白話', '翻譯', '菩薩開示', '開示原文', '感應原文', '原文轉述', '菩薩感應示語', '菩薩感應文', '菩薩感應', '菩薩原意', '感應地藏王菩薩', '地藏王菩薩', '夢中感應', '感應', '轉述', '轉示', '慈示', '示語', '原文', '開示', '菩薩', '原意', '意', '文']
 DIAMOND = {'context', 'original', 'translation'}
 
 
@@ -42,13 +42,30 @@ def is_header(line):
     return t == ''
 
 
+# 只拿掉和段落標題重複的整行標題；標題後面的內容一字不動
+FOREIGN_HEADER = re.compile(r'^\s*🔶\s*(?:I asked Ksitigarbha Bodhisattva:|(?:Đệ tử xin thỉnh|Thỉnh) hỏi Địa Tạng Vương Bồ Tát:|地蔵王菩薩にお伺いします。|지장왕보살님께 여쭈었습니다\.)\s*$')
+
+
+def strippable(line):
+    """簡體只拿掉 🔶 開頭的重複標題，「梦中感应」等說明來源的標題照留"""
+    return is_header(line.strip()) and (not re.search('[请实译萨应转开话梦]', line) or line.lstrip().startswith('🔶'))
+
+
+def note_of(text):
+    """被拿掉的標題若寫了「實際法義以原文開示為準」，改放在段落標題旁，不能遺失"""
+    first = next((l for l in text.split('\n') if l.strip()), '')
+    m = re.search('實際法義以原文開示為準|实际法义以原文开示为准', first)
+    return f'<small>（{m[0]}）</small>' if m and strippable(first) else ''
+
+
 def clean(kind, text):
     lines = text.split('\n')
     if kind in DIAMOND:
         while lines and not lines[0].strip(): lines.pop(0)
-        if len(lines) > 1 and is_header(lines[0].strip()): lines.pop(0)
+        if len(lines) > 1 and strippable(lines[0]): lines.pop(0)
+        if kind == 'context' and len(lines) > 1 and FOREIGN_HEADER.match(lines[0]): lines.pop(0)
         if kind == 'context' and lines:
-            lines[0] = re.sub(r'^\s*🔶?\s*請示地藏(?:王)?菩薩\s*[:：;；]\s*(?=\S)', '', lines[0])
+            lines[0] = re.sub(r'^\s*🔶?\s*(?:請示地藏王?菩薩|请示地藏王?菩萨)\s*[:：;；]\s*(?=\S)', '', lines[0])
     return '\n'.join(lines)
 
 
@@ -58,7 +75,7 @@ def body_html(text, wide):
     def flush():
         if not buf: return
         joiner = '<br>' if all(len(l) < lim for l in buf) else ' '
-        out.append('<p>' + joiner.join(H.escape(l) for l in buf) + '</p>'); buf.clear()
+        out.append('<p>' + ''.join(('' if i == 0 or joiner == ' ' and re.search('[。！？；，、：」』）]$', buf[i - 1]) else joiner) + H.escape(l) for i, l in enumerate(buf)) + '</p>'); buf.clear()
     for line in text.replace('**', '').split('\n'):
         t = line.strip()
         if not t: flush(); continue
@@ -81,10 +98,10 @@ def page(lang, a, prev, nxt, versions, css_v, music_v):
     lab = LABEL[lang]; ui = UI[lang]
     secs = []
     for b in a['blocks']:
-        txt = clean(b['kind'], b['text']) if lang in ('zh', 'sc') else b['text']
+        txt = clean(b['kind'], b['text'])
         if not txt.strip(): continue
         mark = '<span class="diamond" aria-hidden="true">🔶</span>' if b['kind'] in DIAMOND else ''
-        secs.append(f'<section class="text-section {b["kind"]}"><span class="section-label">{mark}{lab[b["kind"]]}</span>{body_html(txt, wide)}</section>')
+        secs.append(f'<section class="text-section {b["kind"]}"><span class="section-label">{mark}{lab[b["kind"]]}{note_of(b["text"])}</span>{body_html(txt, wide)}</section>')
     alt = ''.join(f'<link rel="alternate" hreflang="{HL[l]}" href="{url(l, a["id"])}">' for l in versions)
     alt += f'<link rel="alternate" hreflang="x-default" href="{url("zh", a["id"])}">'
     qs = '' if lang == 'zh' else f'&lang={lang}'

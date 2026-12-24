@@ -76,18 +76,22 @@
     const modeLabels=EN?(KO?{context:'지장보살님께 여쭘',original:'보살님의 법문',translation:'쉬운 풀이',note:'지은이의 덧붙임',account:'체험담'}:JA?{context:'地蔵菩薩へのお伺い',original:'菩薩の説示',translation:'現代語訳',note:'作者の附記',account:'体験談'}:VI?{context:'Thỉnh hỏi Bồ Tát Địa Tạng',original:'Lời khai thị của Bồ Tát',translation:'Bản diễn nghĩa',note:'Ghi chú của tác giả',account:'Trải nghiệm bản thân'}:{context:'Inquiry to Ksitigarbha Bodhisattva',original:'The Bodhisattva\'s Teaching',translation:'Plain Rendering',note:'Author\'s Note',account:'Personal Account'}):{context:'請示地藏王菩薩',original:'菩薩開示',translation:'白話翻譯',note:'原稿附註',account:'親身經歷 · 原稿'};
     const navLabels=EN?(KO?{context:'여쭘',original:'법문',translation:'쉬운 풀이',note:'덧붙임',account:'체험'}:JA?{context:'お伺い',original:'説示',translation:'現代語訳',note:'附記',account:'体験'}:VI?{context:'Thỉnh hỏi',original:'Khai thị',translation:'Diễn nghĩa',note:'Ghi chú',account:'Trải nghiệm'}:{context:'Inquiry',original:'Teaching',translation:'Plain rendering',note:'Note',account:'Account'}):{context:'請示',original:'菩薩開示',translation:'白話翻譯',note:'原稿附註',account:'親身經歷'};
     const diamond={context:true,original:true,translation:true};
-    const headerTokens=['實際法義以原文開示為準','請示地藏王菩薩','請示地藏菩薩','弟子請示','貼近原文翻譯','原文逐句翻譯','解釋菩薩意旨','第一段','白話翻譯','白話解說','白話','翻譯','菩薩開示','開示原文','感應原文','原文轉述','菩薩感應示語','菩薩感應文','菩薩感應','菩薩原意','感應地藏王菩薩','地藏王菩薩','夢中感應','感應','轉述','轉示','慈示','示語','原文','開示','菩薩','原意','意','文'];
+    const headerTokens=['实际法义以原文开示为准','请示地藏王菩萨','请示地藏菩萨','弟子请示','白话翻译','白话解说','白话','翻译','菩萨开示','开示原文','感应原文','原文转述','菩萨感应示语','菩萨感应文','菩萨感应','菩萨原意','感应地藏王菩萨','地藏王菩萨','梦中感应','感应','转述','转示','示语','开示','菩萨','贴近原文翻译','原文逐句翻译','解释菩萨意旨','實際法義以原文開示為準','請示地藏王菩薩','請示地藏菩薩','弟子請示','貼近原文翻譯','原文逐句翻譯','解釋菩薩意旨','第一段','白話翻譯','白話解說','白話','翻譯','菩薩開示','開示原文','感應原文','原文轉述','菩薩感應示語','菩薩感應文','菩薩感應','菩薩原意','感應地藏王菩薩','地藏王菩薩','夢中感應','感應','轉述','轉示','慈示','示語','原文','開示','菩薩','原意','意','文'];
     function isHeader(line){if(line.length>32)return false;let t=line.replace(/🔶/g,'').replace(/^\s*(?:[一二三四五六七八九十]+、|[（(][一二三四五六七八九十0-9]+[）)])/,'').replace(/[\s（）()【】《》「」『』:：;；,，.。、]/g,'');if(!t)return false;for(const k of headerTokens)t=t.split(k).join('');return t==='';}
+    // 只拿掉和段落標題重複的整行標題；標題後面的內容一字不動
+    const foreignHeader=/^\s*🔶\s*(?:I asked Ksitigarbha Bodhisattva:|(?:Đệ tử xin thỉnh|Thỉnh) hỏi Địa Tạng Vương Bồ Tát:|地蔵王菩薩にお伺いします。|지장왕보살님께 여쭈었습니다\.)\s*$/u;
     function cleanBlock(b){const lines=b.text.split('\n');let note='';
       if(diamond[b.kind]){
         while(lines.length&&!lines[0].trim())lines.shift();
-        if(lines.length>1&&isHeader(lines[0].trim())){if(/實際法義/.test(lines[0]))note=T('實際法義以原文開示為準','the original teaching is authoritative');lines.shift();}
-        if(b.kind==='context'&&lines.length){lines[0]=lines[0].replace(/^\s*🔶?\s*請示地藏(?:王)?菩薩\s*[:：;；]\s*(?=\S)/,'');}
+        if(lines.length>1&&isHeader(lines[0].trim())&&(!/[请实译萨应转开话梦]/.test(lines[0])||/^\s*🔶/u.test(lines[0]))){  // 簡體只拿掉 🔶 開頭的重複標題，其餘照留
+          if(/實際法義|实际法义/.test(lines[0]))note=T('實際法義以原文開示為準','the original teaching is authoritative');lines.shift();}
+        if(b.kind==='context'&&lines.length>1&&foreignHeader.test(lines[0]))lines.shift();
+        if(b.kind==='context'&&lines.length){lines[0]=lines[0].replace(/^\s*🔶?\s*(?:請示地藏王?菩薩|请示地藏王?菩萨)\s*[:：;；]\s*(?=\S)/u,'');}
       }
       return {text:lines.join('\n'),note};}
     function bodyHTML(text){
       const lines=text.replace(/\*\*/g,'').split('\n');let chunks=[],buffer=[];
-      function flush(){if(!buffer.length)return;let joiner=buffer.every(l=>l.trim().length<(EN?72:32))?'<br>':' ';chunks.push('<p>'+buffer.map(l=>highlight(l,hq)).join(joiner)+'</p>');buffer=[];}
+      function flush(){if(!buffer.length)return;let joiner=buffer.every(l=>l.trim().length<(EN?72:32))?'<br>':' ';chunks.push('<p>'+buffer.map((l,i)=>(i?(joiner===' '&&/[。！？；，、：」』）]$/.test(buffer[i-1])?'':joiner):'')+highlight(l,hq)).join('')+'</p>');buffer=[];}
       for(const line of lines){const t=line.trim();if(!t){flush();continue;}if(/^[*═=—⸻-]{3,}$/.test(t)){flush();chunks.push('<hr>');continue;}if(t.length>(EN?110:45)){flush();buffer.push(t);flush();continue;}buffer.push(t);if(buffer.length>=8&&/[.?!"。？！」「]$/.test(t))flush();}
       flush();return chunks.join('');
     }
