@@ -807,6 +807,7 @@ html[lang^=zh] .zj-sutra .zj-trans{order:1}
 .music-toggle,.music-play,.music-row,.music-row select{font-size:14px}
 .music-note{font-size:12.5px}
 .music-vol-out{font-size:13px}
+.music-vol-tip{grid-column:2 / 4;font-size:13px;line-height:1.5}
 .enter-sub{font-size:15px}
 .enter-go{font-size:17px}
 .enter-quiet{font-size:15px;color:#b9c0b4}

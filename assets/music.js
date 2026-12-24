@@ -36,7 +36,7 @@
     }, true);
     return;
   }
-  const T = (z, e, v) => window.I18N ? window.I18N.t(z, e, v) : z;
+  const T = (z, ...x) => window.I18N ? window.I18N.t(z, ...x) : z;
   const TRACKS = [
     {id:'180E05O2xWk', title:T('南無地藏王菩薩聖號','Namo Ksitigarbha Bodhisattva (chant)'), credit:'TheCYH99', start:73},
     {id:'8E6H7neQt8I', title:T('佛光山梵唄《普門品》','Fo Guang Shan chant: Universal Gate Chapter'), credit:T('佛光山梵唄讚頌團－如是我聞','Fo Guang Shan Buddhist Hymn Choir'), start:0},
@@ -63,16 +63,21 @@
       <div class="music-head"><strong>${T('背景音樂','Background music')}</strong><button type="button" class="music-close" aria-label="${T('收合','Close')}">×</button></div>
       <label class="music-row"><span>${T('播放','Play')}</span><button type="button" class="music-play" aria-pressed="false">${T('開啟','Play')}</button></label>
       <label class="music-row"><span>${T('曲目','Track')}</span><select class="music-track" aria-label="${T('選擇背景音樂','Choose background music')}">${TRACKS.map(t => `<option value="${t.id}">${t.title}</option>`).join('')}</select></label>
-      <label class="music-row"><span>${T('音量','Volume')}</span><input class="music-volume" type="range" min="1" max="40" step="1" aria-label="${T('背景音樂音量','Music volume')}"><output class="music-vol-out"></output></label>
+      <label class="music-row music-vol-row"><span>${T('音量','Volume')}</span><input class="music-volume" type="range" min="1" max="40" step="1" aria-label="${T('背景音樂音量','Music volume')}"><output class="music-vol-out"></output></label>
       <div class="music-player-wrap"><div id="music-player"></div></div>
       <p class="music-note">${T('音源：YouTube · ','Source: YouTube · ')}<span class="music-credit"></span>${T('。若瀏覽器先以靜音開始，點一下頁面即可聽到。','. If the browser starts muted, tap the page once to hear it.')}</p>
     </div>`;
   document.body.appendChild(root);
   watchScroll();
+  // iPhone、iPad 不准網頁調音量（系統規定），滑桿拖了沒作用：改成提示用機身按鍵
+  const canSetVolume = (() => {
+    if (/iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) return false;
+    try { const a = document.createElement('audio'); a.volume = .5; return a.volume === .5; } catch { return true; }
+  })();
+  if (!canSetVolume) root.querySelector('.music-vol-row').innerHTML = `<span>${T('音量','Volume','Âm lượng','音量','음량')}</span><span class="music-vol-tip">${T('請用手機或平板側邊的音量鍵調整','Use the volume buttons on your device','Hãy dùng phím âm lượng trên thiết bị','端末の音量ボタンで調整してください','기기의 음량 버튼으로 조절해 주세요')}</span>`;
   const $ = s => root.querySelector(s);
   $('.music-track').value = pref.track;
-  $('.music-volume').value = pref.volume;
-  $('.music-vol-out').textContent = pref.volume;
+  if (canSetVolume) { $('.music-volume').value = pref.volume; $('.music-vol-out').textContent = pref.volume; }
   $('.music-credit').textContent = track().credit || '';
 
   let player = null, ready = false, wantPlay = false, apiLoading = false, playing = false, mutedAuto = false;
@@ -170,7 +175,7 @@
   $('.music-toggle').addEventListener('click', () => setPanel($('.music-panel').classList.contains('collapsed')));
   $('.music-close').addEventListener('click', () => setPanel(false));
   $('.music-play').addEventListener('click', e => { e.preventDefault(); playing || wantPlay && !ready ? pause() : play(); });
-  $('.music-volume').addEventListener('input', e => {
+  if (canSetVolume) $('.music-volume').addEventListener('input', e => {
     pref.volume = Number(e.target.value); $('.music-vol-out').textContent = pref.volume; savePref();
     if (ready) { clearInterval(fadeTimer); player.setVolume(pref.volume); }
   });
